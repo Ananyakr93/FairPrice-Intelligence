@@ -1,0 +1,12 @@
+[theme]
+base="dark"
+font="sans-serif"
+headingFont="sans-serif"
+primaryColor="#D8AF41"
+backgroundColor="#131210"
+secondaryBackgroundColor="#29231E"
+textColor="#FBF8F1"
+borderColor="#665440"
+chartCategoricalColors=["#D8AF41","#C4A17C","#F2E9DA","#A66B44","#928879"]
+[browser]
+gatherUsageStats=false

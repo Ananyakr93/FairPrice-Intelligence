@@ -1,0 +1,30 @@
+# FairPrice Intelligence
+
+A Streamlit dashboard for comparing pricing explanations, evaluating break-even scenarios, and planning experiments.
+
+## Run locally
+
+Use Python 3.11. From the repository root in PowerShell:
+
+```powershell
+py -3.11 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt -r requirements-test.txt
+.\.venv\Scripts\python.exe -m pytest -q
+.\.venv\Scripts\python.exe -m streamlit run app.py
+```
+
+Open [the local dashboard](http://localhost:8501). The bundled CSV contains independently generated synthetic responses for demonstration.
+
+## Manual acceptance checks
+
+1. Decision opens with the survey sample already analysed. Open Edit scenario, select Advanced weighting and sample presets, Student-heavy, then Analyse. Visit the eight views through the four navigation sections. Switch to Survey sample as is for an unweighted comparison.
+3. Save scenario A. Change wording. Confirm the stale-input notice, press Analyse, save scenario B and compare.
+4. In Edit scenario, select the quick-commerce high-demand demo and click Run demo. Verify the 12% increase yields 89.3% revenue break-even retention. Switch to Business planning for sensitivity analysis. Try uploading an invalid CSV and confirm the previous dataset stays available.
+5. Enter 1,000 monthly orders, Rs 400 order value and 20 percent margin. Press Analyse. Business Impact should show 40 percent profit break-even and about 76.9 percent revenue break-even.
+6. Edit the Test Planner baseline to 0.40 and minimum detectable change to 0.05. At alpha 0.05 and power 0.80 the result should be 1,534 per arm. Download and read the Markdown brief.
+7. Open Evidence and Method, Downloads. Download and open the PDF and confirm the selected platform, wording, sample and verdict. Download cleaned data and thresholds.
+8. Reset and confirm the default survey scenario returns. Press Ctrl+C in the launch terminal to stop the server.
+
+
+
+Custom scenarios support currency and reporting-period selections, fixed unit cost or constant gross margin, A/B comparison exports and planning PDFs. Business planning accepts observed control and treatment results. Export the experiment CSV before closing the session. Currency selection labels inputs and outputs in the same currency.

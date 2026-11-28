@@ -1,0 +1,63 @@
+seed: 42
+bootstrap_resamples: 2000
+ci_level: 0.95
+
+min_cell_n: 15                 # a segment with raw n below this is "insufficient data"
+thin_share_cap: 0.25           # if user's mix puts more than this share on thin categories, verdict is Inconclusive
+min_effective_n: 30            # below this, verdict is Inconclusive
+max_weight_ratio: 5.0          # cap on a weight relative to the mean weight
+rake_tolerance: 1.0e-6
+rake_max_iter: 200
+
+alpha_min: 0.70
+
+bands:
+  ps_low_below: 2.5
+  ps_high_from: 3.5
+  switch_hard_below: 2.5
+  switch_easy_from: 3.5
+
+quadrant:
+  unfair_below: 2.5            # fairness score below this is "unfair"
+  fair_from: 3.5               # fairness score at or above this is "fair"
+  accept_from: 4               # rating at or above is "accept"
+  reject_to: 2                 # rating at or below is "reject"
+
+gauge:                         # backlash gauge on the reluctant-payer share
+  low_below: 0.08
+  medium_below: 0.15           # at or above this is High
+
+evidence:
+  min_n: 30
+  strong:   {holm_p_below: 0.01, min_abs_dz: 0.30}
+  moderate: {holm_p_below: 0.05}
+  weak:     {raw_p_below: 0.10}
+
+verdict:
+  min_effect:
+    fairness: 0.10             # rating points
+    acceptance: 0.05           # share of respondents (top-2 acceptance)
+    backlash_reduction: 0.03   # fall in reluctant-payer share
+  accept_drop_tolerance:       # largest tolerated fall in top-2 acceptance share
+    Conservative: 0.00
+    Balanced: 0.03
+    Aggressive: 0.06
+  fairness_drop_tolerance: 0.10   # used when goal is Maximise acceptance
+  segment_min_base_share: 0.05    # a segment must be at least this share of the user's base to trigger "protect"
+
+segment_actions:
+  reluctant_watch_share: 0.15
+  blocker_offer_share: 0.15
+
+business:
+  uplift: 0.30                 # locked tested level
+  factor_default: 0.7
+  factor_min: 0.4
+  factor_max: 1.0
+  factor_step: 0.1
+
+abtest:
+  alpha: 0.05
+  power: 0.80
+  default_mde: 0.03            # absolute change in completion rate
+  min_mde: 0.005
