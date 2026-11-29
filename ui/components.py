@@ -22,8 +22,9 @@ def display(title,r,current,c):
         return
     s=r['s']
     if title=='Advisor':
-        decision(r,c)
-    st.caption('Survey observation · Uploaded survey; provenance supplied by uploader.' if s.get('uploaded') else 'Demonstration survey · All bundled responses are synthetic. Results are illustrative.')
+        decision(r)
+    source_note=('Survey observation · Uploaded survey; provenance supplied by uploader.' if s.get('uploaded') else 'Demonstration survey · All bundled responses are synthetic. Results are illustrative.')
+    st.caption(f"{r['metric']['n']} paired responses · {source_note}" if title=='Advisor' else source_note)
     if current!=s: st.warning('Inputs changed since the last analysis. Press Analyse.')
     a,b=PAIRS[s['pair']]
     weak=[k for k in [a,b] if r['alpha'][k]<c['alpha_min']]
@@ -33,25 +34,13 @@ def display(title,r,current,c):
     seg=r['segments']
     if title=='Advisor':
 
-        reading_title='How the verdict was reached'
+        reading_title='How this was calculated'
         outcome={'Balanced':'fairness gain','Maximise acceptance':'increase in willingness to buy','Minimise backlash':'reduction in reluctant buyers'}[s['goal']]
         point=r['metric']
         scale,unit=(1,'rating points') if s['goal']=='Balanced' else (100,'percentage points')
         reading=(f"The {s['goal'].lower()} goal uses the {outcome}. With the {s['wording'].lower()} explanation, the estimated gain is {point['mean']*scale:+.2f} {unit} "
                  f"(95% interval {point['lo']*scale:+.2f} to {point['hi']*scale:+.2f}), based on {point['n']} paired responses. "
                  "An interval spanning zero allows for either direction of change.")
-        with st.expander('See why'):
-            for reason in r['reasons']:
-                st.write(reason)
-            if s['targets']:
-                st.caption(f"Customer-mix weighting used {r['metric']['n']} paired responses, with an effective sample size of {r['metric']['effective']:.1f}.")
-            else:
-                st.caption(f"The survey sample was used as collected. {r['metric']['n']} paired responses contributed to this comparison.")
-        if r['influence']:
-            st.bar_chart(pd.Series(r['influence']).sort_values(key=abs),horizontal=True)
-            st.caption('Change in the primary metric when only this customer dimension is reweighted.')
-        from ui.review import comparison
-        comparison(r)
     elif title=='Strategy Lab':
         reading_title='How to compare the explanations'
         reading=f"For {s['platform'].lower()}, each row compares the same respondents under the two wordings named in that row. A positive change favours the first wording listed. Fairness uses rating points; a willingness change of 0.10 means ten percentage points. Credibility measures how many respondents believed the reason."
@@ -176,6 +165,20 @@ def display(title,r,current,c):
         show(r,c)
     with st.expander(reading_title):
         st.write(reading)
+        if title=='Advisor':
+            for reason in r['reasons']:
+                st.write(reason)
+            if s['targets']:
+                st.caption(f"Customer-mix weighting used {r['metric']['n']} paired responses, with an effective sample size of {r['metric']['effective']:.1f}.")
+            else:
+                st.caption(f"The survey sample was used as collected. {r['metric']['n']} paired responses contributed to this comparison.")
+            if r['influence']:
+                st.bar_chart(pd.Series(r['influence']).sort_values(key=abs),horizontal=True)
+                st.caption('Change in the primary metric when only this customer dimension is reweighted.')
         if title=='Advisor' and weak and s['measure']=='fair_comp':
             names={a:s['platform']+' without an explanation',b:s['platform']+' with '+s['wording'].lower()}
             st.caption('Agreement among the three fairness questions was low for '+', '.join(names[k] for k in weak)+'. Select single-item fairness in Analysis options to compare.')
+
+    if title=='Advisor':
+        from ui.review import comparison
+        comparison(r)

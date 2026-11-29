@@ -79,7 +79,7 @@ def test_existing_session_reopens_customer_reactions():
     assert app.get('plotly_chart')
     app.radio(key='fp_navigation').set_value('Decision').run()
     assert not app.exception
-    why=next(panel for panel in app.expander if panel.label=='See why')
+    why=next(panel for panel in app.expander if panel.label=='How this was calculated')
     assert why.markdown and not why.json
 
 def test_reaction_guidance_is_prose(context):
