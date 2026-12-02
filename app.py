@@ -28,7 +28,7 @@ import json
 brand, navigation = st.columns([1,2],vertical_alignment="center")
 with brand: chrome()
 groups={
-    'Decision':['Advisor','Strategy Lab'],
+    'Decision':['Advisor','Strategy Lab','Explanation Recommender','FairPrice AI Copilot'],
     'Customer response':['Risk Radar','Segment Playbook','Switching Exposure'],
     'Business planning':['Business Impact','Test Planner'],
     'Evidence':['Evidence and Method']
@@ -57,13 +57,27 @@ heading.caption(f"{s['platform']} · {s['wording']} · {s['price']:g}% increase"
 from ui.review import comparison, experiments
 if s.get('planning'):
     from ui.planning import show
-    show(section,s,current)
-    if section=='Decision': comparison(r)
+    if section=='Decision':
+        title=st.radio('View',groups[section],horizontal=True,label_visibility='collapsed',key='fp_decision_view')
+        if title=='FairPrice AI Copilot':
+            from ui.copilot import show as show_copilot
+            show_copilot(r)
+        else:
+            show(section,s,current)
+            comparison(r)
+    else:
+        show(section,s,current)
     if section=='Business planning': experiments(s)
     st.stop()
 options=groups[section]
 title=st.radio('View',options,horizontal=True,label_visibility='collapsed',format_func=lambda x:{'Advisor':'Overview','Risk Radar':'Customer reactions','Segment Playbook':'Customer groups','Switching Exposure':'Switching behaviour'}.get(x,x)) if len(options)>1 else options[0]
-display(title,r,current,c)
+if title=='Explanation Recommender':
+    from ui.recommender import show
+    show(r,current,c)
+elif title=='FairPrice AI Copilot':
+    from ui.copilot import show
+    show(r)
+else: display(title,r,current,c)
 if title=="Test Planner": experiments(s)
 
 
